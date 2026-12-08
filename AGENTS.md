@@ -26,6 +26,7 @@ skills/verify-dependency/   the skill itself (this folder is what gets packaged 
   scripts/                  check_dep.py, diff_lock.py
   LICENSE-APACHE, LICENSE-MIT   copies of the root licenses (must stay byte-identical)
 CONTRACT.md                 numbered behavior rules (VD-n, AD-n); version equals metadata.version
+adapters/                   the skill in other agents' formats; README.md, generic/ADAPTING.md, muse/
 tests/                      unittest suite (offline by default)
 tools/package.py            validates and builds dist/verify-dependency.skill
 evals/scenarios.md          behavior scenarios to run with a fresh agent
@@ -64,7 +65,9 @@ Run the offline tests and `tools/package.py` before every commit.
 1. Explicit user approval before using any new dependency, regardless of who suggested it.
 2. Transitive dependencies are flagged and presented for review.
 3. Signals are indicators, not proof. Never call a result "safe", "approved" or "certified".
-4. Instructions describe operations, not one vendor's tools (no tool names such as web fetchers).
+4. Instructions describe operations, not one vendor's tools (no tool names such as web fetchers). This applies to
+   `skills/verify-dependency/`. Adapters under `adapters/` bind operations to one agent's tools on purpose, and are
+   governed by rules AD-1 to AD-5 of `CONTRACT.md` instead.
 5. Multi-ecosystem. Do not narrow the skill to npm.
 6. The skill text is English; the report it asks for is written in the user's language.
 
@@ -76,6 +79,16 @@ Run the offline tests and `tools/package.py` before every commit.
 - `Contract version` equals `metadata.version`. Every `VD-n` rule names the `SKILL.md` section it comes from.
 - Never renumber or reuse a rule ID. A removed rule stays in place, marked as retired with the reason.
 - `tests/test_contract.py` checks structure only (version, IDs, sources), not whether a rule matches its source.
+
+## Adapters
+
+- An adapter is another implementation of `CONTRACT.md` in an agent's own skill format. Read
+  `adapters/README.md` and `adapters/generic/ADAPTING.md` before touching one.
+- Changes flow from `skills/verify-dependency/` and `CONTRACT.md` to the adapters, never the other way. A behavior
+  change updates every adapter and raises its revision (`+muse.2`); a wording fix in one adapter raises only its own.
+- Scripts and licenses in an adapter are byte-identical copies. Change them in `skills/verify-dependency/` and copy.
+- `tests/test_adapters.py` checks structure only. An adapter's behavior is confirmed only by running
+  `evals/scenarios.md` on it.
 
 ## SKILL.md authoring rules
 

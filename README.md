@@ -27,6 +27,8 @@ Nothing is installed, and nothing is written to your real manifest or lockfile, 
 | `skills/verify-dependency/SKILL.md` | The instructions the agent follows: the approval rule, the verification steps, how to read the signals, the report format. |
 | `skills/verify-dependency/scripts/check_dep.py` | Deterministic verifier (Python standard library only). Queries the registry, cross-checks the repository, returns JSON with `signals` and `flags`. |
 | `skills/verify-dependency/scripts/diff_lock.py` | Compares lockfiles and lists added, changed and removed dependencies, including transitive ones, and can verify the added ones in bulk. |
+| `CONTRACT.md` | The required behavior as numbered rules. `SKILL.md` is its reference implementation. |
+| `adapters/` | The skill for agents whose skill format differs from the specification, and a guide for adapting it to others. |
 
 Supported ecosystems: npm, PyPI, crates.io, RubyGems, NuGet, Go, Packagist, Maven, Hex, pub.dev, AUR.
 Lockfiles read by `diff_lock.py`: `package-lock.json`, `yarn.lock`, `pnpm-lock.yaml` (best effort), `Cargo.lock`,
@@ -56,6 +58,10 @@ the agent to say so, and never to call a dependency safe, approved or certified.
 
 **Other agents that support the Agent Skills format:** copy `skills/verify-dependency/` into the folder your agent
 reads skills from (`.agents/skills/` is the cross-client convention described by the specification).
+
+**Agents with a different skill format:** see [`adapters/`](adapters/README.md). [Muse](adapters/muse/README.md)
+has an experimental adapter. For any other agent, [`adapters/generic/ADAPTING.md`](adapters/generic/ADAPTING.md)
+lists what an adaptation must keep.
 
 **No agent at all:** the scripts work on their own.
 
