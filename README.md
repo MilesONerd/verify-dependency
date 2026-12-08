@@ -180,6 +180,10 @@ GitHub) to run with a fresh agent, each naming the `CONTRACT.md` rules it exerci
 suite for every adapter. The scripts are covered by tests; the agent's behavior can only be confirmed by running
 those prompts.
 
+CI (`.github/workflows/ci.yml`) runs the offline suite and `tools/package.py` on every push and pull request, the
+live registry tests weekly, and on a `v*` tag publishes the packages with their SHA-256 and the release notes from
+`CHANGELOG.md`. Its only third-party Action, `actions/checkout`, is pinned by commit SHA.
+
 Requirements: Python 3 (tested on 3.12). `git` is optional (used by `diff_lock.py --git`). There are no third-party
 dependencies, and there must never be any.
 

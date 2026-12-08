@@ -36,6 +36,10 @@ first adapter for an agent with a different skill format.
 - `tools/package.py` also builds `dist/verify-dependency-<adapter>.zip` for every adapter, reproducibly, with its
   SHA-256.
 - This changelog.
+- CI in `.github/workflows/ci.yml`: the offline suite and `tools/package.py` on every push and pull request, the
+  live registry tests weekly, and on a `v*` tag a release with the packages, their SHA-256 and the notes from this
+  changelog. Its only third-party Action, `actions/checkout` v7.0.1, is pinned by commit SHA and does not persist
+  credentials. `tests/test_ci.py` rejects any Action that is not approved or not pinned by SHA.
 
 ### Changed
 

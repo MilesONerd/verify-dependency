@@ -25,6 +25,7 @@ skills/verify-dependency/   the skill itself (this folder is what gets packaged 
   SKILL.md                  instructions and frontmatter (license, author, version)
   scripts/                  check_dep.py, diff_lock.py
   LICENSE-APACHE, LICENSE-MIT   copies of the root licenses (must stay byte-identical)
+.github/workflows/ci.yml    CI: offline tests and package on every push and PR, live tests weekly, release assets on tags
 CHANGELOG.md                Keep a Changelog; latest release equals metadata.version
 CONTRACT.md                 numbered behavior rules (VD-n, AD-n); version equals metadata.version
 adapters/                   the skill in other agents' formats; README.md, generic/ADAPTING.md, muse/
@@ -42,6 +43,10 @@ evals/scenarios.md          behavior scenarios to run with a fresh agent
 - Smoke test the verifier: `python3 skills/verify-dependency/scripts/check_dep.py npm express --no-repo`
 
 Run the offline tests and `tools/package.py` before every commit.
+
+CI runs the same two commands on every push and pull request (`.github/workflows/ci.yml`). Every Action it uses
+must be verified with this skill, approved, listed in `APPROVED_ACTIONS` in `tests/test_ci.py` and pinned by commit
+SHA. Keep the default `permissions: contents: read`; only the release job may write.
 
 ## Code conventions
 

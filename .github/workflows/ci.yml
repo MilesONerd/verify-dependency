@@ -1,0 +1,91 @@
+# SPDX-License-Identifier: Apache-2.0 OR MIT
+# Copyright (c) 2026 Enzo (MilesONerd)
+#
+# The only third-party Action is actions/checkout, verified and approved before use and pinned by commit SHA.
+# Python comes from the runner image. The project itself has no third-party dependencies, and must never have any.
+name: CI
+
+on:
+  push:
+    branches: [main]
+    tags: ["v*"]
+  pull_request:
+  schedule:
+    - cron: "17 6 * * 1" # Mondays: live registry tests, to notice API changes early
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  test:
+    name: Offline tests and package
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - run: python3 --version
+      - name: Offline test suite (contract, adapters, changelog, scripts)
+        run: python3 -m unittest discover -s tests -v
+      - name: Validate and build the packages
+        run: python3 tools/package.py
+
+  live:
+    name: Live registry tests
+    if: github.event_name == 'schedule' || github.event_name == 'workflow_dispatch'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Test suite against the live registries
+        env:
+          VERIFY_DEP_LIVE: "1"
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }} # raises the GitHub API rate limit for the repository checks
+        run: python3 -m unittest discover -s tests -v
+
+  release:
+    name: Publish release assets
+    if: startsWith(github.ref, 'refs/tags/v')
+    needs: test
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: write # create the release and upload its assets; nothing else in this workflow can write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: The tag must equal metadata.version
+        run: |
+          version=$(sed -n 's/^  version: "\{0,1\}\([^"]*\)"\{0,1\}$/\1/p' skills/verify-dependency/SKILL.md)
+          test "v$version" = "$GITHUB_REF_NAME" || { echo "tag $GITHUB_REF_NAME does not match version $version"; exit 1; }
+      - name: Build the packages
+        run: python3 tools/package.py
+      - name: Release notes from CHANGELOG.md, plus the SHA-256 of every asset
+        run: |
+          python3 - "${GITHUB_REF_NAME#v}" > notes.md <<'PY'
+          import re, sys
+          text = open("CHANGELOG.md", encoding="utf-8").read()
+          m = re.search(rf"^## \[{re.escape(sys.argv[1])}\][^\n]*\n(.*?)(?=^## \[|^\[)", text, re.M | re.S)
+          if not m:
+              sys.exit(f"no CHANGELOG.md section for {sys.argv[1]}")
+          print(m.group(1).strip())
+          PY
+          { echo; echo "## SHA-256"; echo; echo '```'; cat dist/*.sha256; echo '```'; } >> notes.md
+      - name: Create the release and upload the assets
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          if gh release view "$GITHUB_REF_NAME" > /dev/null 2>&1; then
+            gh release upload "$GITHUB_REF_NAME" dist/* --clobber
+          else
+            gh release create "$GITHUB_REF_NAME" dist/* --verify-tag --title "$GITHUB_REF_NAME" --notes-file notes.md
+          fi
