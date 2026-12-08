@@ -9,7 +9,7 @@ format, the tool names, the paths and the wording. It may not change the scripts
 
 | Adapter | Format | Implements | Status |
 |---|---|---|---|
-| [`muse/`](muse/README.md) | Meta's Muse custom skills (`SKILL.md` without frontmatter, plus `skill.yaml`) | 1.4.0+muse.1 | Experimental. Not run by the maintainer. |
+| [`muse/`](muse/README.md) | Meta's Muse custom skills (`SKILL.md` without frontmatter, plus `skill.yaml`) | 1.4.0+muse.1 | Experimental. Scenarios run once by Muse itself, not yet by a fresh session (see its README). |
 | [`generic/`](generic/ADAPTING.md) | Guide for adapting to any other format | | |
 
 ## What the tests guarantee, and what they do not

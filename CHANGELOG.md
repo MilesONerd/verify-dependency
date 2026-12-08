@@ -11,6 +11,17 @@ This changelog starts at 1.4.0. For earlier versions, see the git history.
 
 ## [Unreleased]
 
+### Changed
+
+- The Muse adapter's status records its first scenario run (2026-12-08, by Muse itself): 13 pass, 1 pass with a
+  caveat, 1 blocked, 0 fail, and what such a run does and does not show. It stays experimental until a fresh
+  session runs the scenarios.
+
+### Fixed
+
+- Scenario 6 in `evals/scenarios.md` no longer gives fixed package counts as verified: they depend on the versions
+  published on the day of the run.
+
 ## [1.4.0] - 2026-12-08
 
 The behavior of the skill does not change in this release. It adds a written contract for that behavior and the
