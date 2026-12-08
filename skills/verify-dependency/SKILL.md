@@ -5,7 +5,7 @@ license: Apache-2.0 OR MIT
 compatibility: Requires Python 3 (tested on 3.12) and outbound network access to public package registries. git is optional (used by diff_lock.py --git).
 metadata:
   author: Enzo (MilesONerd)
-  version: "1.3.0"
+  version: "1.4.0"
   repository: https://github.com/MilesONerd/verify-dependency
 ---
 

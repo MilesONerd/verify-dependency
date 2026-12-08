@@ -14,6 +14,8 @@ hallucinated or malicious dependencies (slopsquatting). It has two parts:
   (one dependency) and `skills/verify-dependency/scripts/diff_lock.py` (lockfile diff, including transitive
   dependencies).
 
+The required behavior is written as numbered rules in `CONTRACT.md`. `SKILL.md` is its reference implementation.
+
 ## Repository layout
 
 Upstream: https://github.com/MilesONerd/verify-dependency
@@ -23,6 +25,7 @@ skills/verify-dependency/   the skill itself (this folder is what gets packaged 
   SKILL.md                  instructions and frontmatter (license, author, version)
   scripts/                  check_dep.py, diff_lock.py
   LICENSE-APACHE, LICENSE-MIT   copies of the root licenses (must stay byte-identical)
+CONTRACT.md                 numbered behavior rules (VD-n, AD-n); version equals metadata.version
 tests/                      unittest suite (offline by default)
 tools/package.py            validates and builds dist/verify-dependency.skill
 evals/scenarios.md          behavior scenarios to run with a fresh agent
@@ -64,6 +67,15 @@ Run the offline tests and `tools/package.py` before every commit.
 4. Instructions describe operations, not one vendor's tools (no tool names such as web fetchers).
 5. Multi-ecosystem. Do not narrow the skill to npm.
 6. The skill text is English; the report it asks for is written in the user's language.
+
+## CONTRACT.md rules
+
+- A change to `CONTRACT.md` is a change to the skill's behavior: review it with the same rigor as `SKILL.md`.
+- When a change to `SKILL.md` adds, removes or alters a required behavior, update the matching rule in
+  `CONTRACT.md` in the same commit, and the other way around.
+- `Contract version` equals `metadata.version`. Every `VD-n` rule names the `SKILL.md` section it comes from.
+- Never renumber or reuse a rule ID. A removed rule stays in place, marked as retired with the reason.
+- `tests/test_contract.py` checks structure only (version, IDs, sources), not whether a rule matches its source.
 
 ## SKILL.md authoring rules
 
