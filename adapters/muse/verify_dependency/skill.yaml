@@ -1,0 +1,5 @@
+name: "verify_dependency"
+title: "Verify Dependency"
+description: "Verifies that a new third-party dependency in any ecosystem exists and shows no warning signs, including what it brings in transitively, and asks the user for explicit approval before it is installed or used."
+category: "Work and knowledge"
+include_in_prompt: true
