@@ -65,7 +65,8 @@ The script queries the registry, then the declared repository (existence, fork, 
 - **`error`**: a network failure does **not** mean "does not exist" and does **not** mean "ok". Try another route (open the registry page and the repository page). If that also fails, report that verification was not possible and do not proceed as if it had been verified.
 - **`found`**: the registry confirms existence, which is only the beginning. Continue to step 5.
 - **`repository.manifest_check`**: `match` or `mismatch` is a real comparison; `inconclusive` (manifest unreadable, monorepo, `setup.py` project) and `not_supported` (every ecosystem except npm, crates.io and PyPI) mean the package name was **not** compared with the repository. Report that as "not checked", never as "matches".
-- **Repository `limited`**: the GitHub API was unavailable. The script only confirmed that the repository exists (and, when possible, the name in its manifest); stars, activity, fork and archived status were **not** verified. Open the repository to complete the check, or declare the gap in the report.
+- **Repository `limited`**: the GitHub API was unavailable or rate-limited, so the script fell back to the repository page on `github.com`. It confirmed that the repository exists and, when possible, compared the name in its manifest; stars, activity, fork and archived status, and the repository's license and creation date were **not** verified. Open the repository to complete the check, or declare the gap in the report. If the page also fails, the repository status is `error`, which means "not checked", not "does not exist".
+- **Repository `unverified_host`**: the declared repository is not on GitHub, or its URL was not recognized. Nothing about it was checked automatically. Open it and verify it manually, or declare the gap in the report.
 
 ### 5. Manual verification (what the script does not do)
 
@@ -180,7 +181,7 @@ This skill describes **what to do**, not which tool to use. Any agent that can p
 | Search the web | find real alternatives, security advisories | ask the user for alternatives or candidate names and verify them with the script |
 | Read and write local files | manifests, lockfiles, the temporary copy of the project | ask the user for the manifest/lockfile contents |
 
-The scripts depend only on Python 3 (standard library) and outbound network access to the public registries (and to `api.github.com` / `raw.githubusercontent.com` for the repository). They refuse to contact any host that is not on a fixed allowlist, require https, and refuse to follow a redirect to another host, because URLs inside package metadata are attacker-controlled. In restricted-network environments some registries may be blocked: that shows up as `error`, never as "does not exist".
+The scripts depend only on Python 3 (standard library) and outbound network access to the public registries (and, for the repository, to `api.github.com` for its metadata, `raw.githubusercontent.com` for its manifest, and `github.com` for the fallback check of the repository page when the API is unavailable). They refuse to contact any host that is not on a fixed allowlist, require https, and refuse to follow a redirect to another host, because URLs inside package metadata are attacker-controlled. In restricted-network environments some registries may be blocked: that shows up as `error`, never as "does not exist".
 
 ## What not to do
 
