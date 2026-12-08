@@ -74,7 +74,7 @@ git clone https://github.com/MilesONerd/verify-dependency.git
 A skill is part of your supply chain: `SKILL.md` is a prompt that stays in your agent's context, and the scripts run on your
 machine. Treat this one like any other dependency, which is the whole point of it.
 
-- **Read it.** `SKILL.md` is about 185 lines and the two scripts use only the Python standard library.
+- **Read it.** `SKILL.md` is under 200 lines and the two scripts use only the Python standard library.
 - **Pin it.** Install from a tagged release or a commit hash, not from a moving branch. `python3 tools/package.py` prints the SHA-256 of
   `verify-dependency.skill` and writes it next to the file; compare it with the one published with the release.
 - **The network is guarded at runtime, not only by tests.** Every request goes through one opener that refuses any host outside a fixed
@@ -170,12 +170,14 @@ Poetry 2.5, and `diff_lock.py` was run on the lockfiles they produced. They are 
 ```bash
 python3 -m unittest discover -s tests -v                         # offline suite
 VERIFY_DEP_LIVE=1 python3 -m unittest discover -s tests -v       # also hits live registries
-python3 tools/package.py                                         # validate and build dist/verify-dependency.skill
+python3 tools/package.py                                         # validate and build dist/ (skill and adapters)
 ```
 
-`evals/scenarios.md` lists eight behavior scenarios (known library, invented package, suspicious package,
-explicitly requested package, standard library, dependency update, unavailable registry, no reply from the user) to
-run with a fresh agent. The scripts are covered by tests; the agent's behavior can only be confirmed by running
+`evals/scenarios.md` lists fifteen behavior scenarios (known library, invented package, suspicious package,
+explicitly requested package, standard library, dependency update, unavailable registry, no reply from the user,
+approval, refusal, Go update, GitHub API unavailable, medium flag, no URL reading or search, repository outside
+GitHub) to run with a fresh agent, each naming the `CONTRACT.md` rules it exercises. They are also the conformance
+suite for every adapter. The scripts are covered by tests; the agent's behavior can only be confirmed by running
 those prompts.
 
 Requirements: Python 3 (tested on 3.12). `git` is optional (used by `diff_lock.py --git`). There are no third-party
