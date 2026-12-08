@@ -147,6 +147,7 @@ rate limit (60 requests per hour when anonymous).
 | Aider | Does not discover instruction files by name; needs `read:` | `.aider.conf.yml` |
 | GitHub Copilot | Cloud agent and CLI read `AGENTS.md`; VS Code reads it when `chat.useAgentsMdFile` is on; the IDE code review reads only `copilot-instructions.md` | `.github/copilot-instructions.md` (pointer) |
 | Zed | Loads the **first** match of `.rules`, `.cursorrules`, `.windsurfrules`, `.clinerules`, `.github/copilot-instructions.md`, `AGENT.md`, `AGENTS.md`, `CLAUDE.md`, `GEMINI.md` | see note below |
+| Muse (Meta) | Does not discover instruction files in a repository. Its own `~/AGENTS.md` and other home files are always in context instead, so ask it to read this repository's `AGENTS.md` (or give it the link) before it contributes | none possible |
 
 Notes:
 
@@ -159,8 +160,11 @@ Notes:
 - With a `CLAUDE.md` that imports `AGENTS.md`, tools that read both files (for example Cursor and the Copilot CLI) may
   see the shared instructions twice. This costs a few tokens and changes nothing else. Claude Code itself never reads
   the content twice.
-- Checked against vendor documentation in November 2026. This is documentation-based; each tool was not run to
-  confirm. This area changes quickly, so re-check before relying on a detail.
+- Muse is the one agent here that reads no file from the repository by default, so no file in this repository can
+  reach it on its own. The CI tests still apply to whatever it contributes.
+- Checked against vendor documentation in November 2026, except Muse, which has no public documentation on this and
+  was checked in December 2026 against the agent's own account of its runtime. This is documentation-based; each
+  tool was not run to confirm. This area changes quickly, so re-check before relying on a detail.
 
 The lockfile preview commands in `SKILL.md` were run for real for npm, pip, Cargo (1.75), Go (1.22, with `GOPROXY=direct`), pnpm 12, uv 0.11 and
 Poetry 2.5, and `diff_lock.py` was run on the lockfiles they produced. They are not tested for yarn (classic or berry), composer and bundler.

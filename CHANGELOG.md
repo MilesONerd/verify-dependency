@@ -48,6 +48,8 @@ first adapter for an agent with a different skill format.
   including the repository's license and creation date, and states that a repository `error` means "not checked".
 - `SKILL.md` names `github.com` among the hosts the scripts contact, with the role of each GitHub host. The scripts
   already contacted it, and the README already listed it.
+- `README.md` lists Muse in the table of how each agent gets this repository's instructions: it is the only one
+  that discovers no instruction file in a repository.
 - `AGENTS.md` scopes the "operations, not one vendor's tools" invariant to `skills/verify-dependency/`, since adapters
   bind operations to one agent's tools on purpose, and adds rules for `CONTRACT.md`, adapters and this changelog.
 
