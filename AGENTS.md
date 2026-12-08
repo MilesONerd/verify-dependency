@@ -25,6 +25,7 @@ skills/verify-dependency/   the skill itself (this folder is what gets packaged 
   SKILL.md                  instructions and frontmatter (license, author, version)
   scripts/                  check_dep.py, diff_lock.py
   LICENSE-APACHE, LICENSE-MIT   copies of the root licenses (must stay byte-identical)
+CHANGELOG.md                Keep a Changelog; latest release equals metadata.version
 CONTRACT.md                 numbered behavior rules (VD-n, AD-n); version equals metadata.version
 adapters/                   the skill in other agents' formats; README.md, generic/ADAPTING.md, muse/
 tests/                      unittest suite (offline by default)
@@ -72,6 +73,12 @@ Run the offline tests and `tools/package.py` before every commit.
 5. Multi-ecosystem. Do not narrow the skill to npm.
 6. The skill text is English; the report it asks for is written in the user's language.
 
+## CHANGELOG.md rules
+
+- Every user-visible change adds a line under `[Unreleased]`, in the matching Keep a Changelog section (Added,
+  Changed, Deprecated, Removed, Fixed, Security).
+- A change to the rules of `CONTRACT.md` or to an adapter's revision is user-visible.
+
 ## CONTRACT.md rules
 
 - A change to `CONTRACT.md` is a change to the skill's behavior: review it with the same rigor as `SKILL.md`.
@@ -94,7 +101,8 @@ Run the offline tests and `tools/package.py` before every commit.
 ## SKILL.md authoring rules
 
 - `name` equals the folder name. `description` is at most 1024 characters and contains no `: ` sequence.
-- Keep `license: Apache-2.0 OR MIT` and `metadata.author`. Bump `metadata.version` on every release.
+- Keep `license: Apache-2.0 OR MIT` and `metadata.author`. Bump `metadata.version` on every release, and move the
+  `[Unreleased]` entries of `CHANGELOG.md` under the new version.
 - Keep `SKILL.md` under 500 lines.
 
 ## Agent instruction files

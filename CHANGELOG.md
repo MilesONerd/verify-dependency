@@ -1,0 +1,57 @@
+# Changelog
+
+All notable changes to this project are documented in this file.
+
+The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and this project adheres to
+[Semantic Versioning](https://semver.org/spec/v2.0.0.html). The version is `metadata.version` in
+`skills/verify-dependency/SKILL.md`, and `CONTRACT.md` always carries the same one. Adapters declare the version they
+implement plus their own revision, such as `1.4.0+muse.1`.
+
+This changelog starts at 1.4.0. For earlier versions, see the git history.
+
+## [Unreleased]
+
+## [1.4.0] - 2026-12-08
+
+The behavior of the skill does not change in this release. It adds a written contract for that behavior and the
+first adapter for an agent with a different skill format.
+
+### Added
+
+- `CONTRACT.md`, the required behavior of the skill as numbered rules: VD-1 to VD-43 for the skill, each naming the
+  `SKILL.md` section it comes from, and AD-1 to AD-5 for adapters. `SKILL.md` is its reference implementation.
+- `adapters/`, for agents whose skill format differs from the Agent Skills specification:
+  - `adapters/muse/`, the skill for Meta's Muse as `1.4.0+muse.1`, with a `COVERAGE.md` that maps every contract rule
+    to the adapter. Experimental: its scenarios have not been run yet.
+  - `adapters/generic/ADAPTING.md`, a guide for adapting the skill to any other format, with what must not change
+    and where details get lost, plus `COVERAGE.template.md`.
+- Scenarios 9 to 15 in `evals/scenarios.md` (approval, refusal, Go update, GitHub API unavailable, medium flag, no
+  URL reading or search, repository outside GitHub), and a column naming the contract rules each scenario exercises.
+  The scenarios are now the conformance suite for every adapter.
+- `tests/test_contract.py`, which ties `CONTRACT.md` to `SKILL.md`: same version, contiguous rule IDs, and every
+  rule citing an existing section.
+- `tests/test_adapters.py`, which checks every adapter's structure (byte-identical scripts and licenses, declared
+  version, complete coverage) and the rules of the Muse skill template.
+- `tests/test_changelog.py`, which checks that the latest released version here equals `metadata.version`.
+- `tools/package.py` also builds `dist/verify-dependency-<adapter>.zip` for every adapter, reproducibly, with its
+  SHA-256.
+- This changelog.
+
+### Changed
+
+- `SKILL.md` explains the `limited` repository status: the GitHub API was unavailable or rate-limited and the script
+  fell back to the repository page on `github.com`. It now lists everything that fallback leaves unverified,
+  including the repository's license and creation date, and states that a repository `error` means "not checked".
+- `SKILL.md` names `github.com` among the hosts the scripts contact, with the role of each GitHub host. The scripts
+  already contacted it, and the README already listed it.
+- `AGENTS.md` scopes the "operations, not one vendor's tools" invariant to `skills/verify-dependency/`, since adapters
+  bind operations to one agent's tools on purpose, and adds rules for `CONTRACT.md`, adapters and this changelog.
+
+### Fixed
+
+- `SKILL.md` now documents the `unverified_host` repository status, which was only visible through the
+  `REPO_UNVERIFIED` flag.
+- `README.md` no longer gives an outdated length for `SKILL.md` or count of scenarios.
+
+[Unreleased]: https://github.com/MilesONerd/verify-dependency/compare/v1.4.0...HEAD
+[1.4.0]: https://github.com/MilesONerd/verify-dependency/releases/tag/v1.4.0
