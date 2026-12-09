@@ -11,6 +11,14 @@ This changelog starts at 1.4.0. For earlier versions, see the git history.
 
 ## [Unreleased]
 
+### Added
+
+- `tools/package.py` also builds `dist/verify-dependency-plugin.zip`, the reference skill packaged unchanged as an
+  [Agent Plugin](https://agent-plugins.org) (specification 1.0.0), with a generated `plugin.json` whose version and
+  license follow `SKILL.md`. `tests/test_agent_plugin.py` checks it against the specification: closed manifest,
+  required fields, name constraints, field types, the skill as an immediate child of `skills/`, and one plugin root.
+- `README.md` explains how the behavior contract and package standards such as Agent Plugins relate.
+
 ### Changed
 
 - The Muse adapter's status records its first scenario run (2026-12-08, by Muse itself): 13 pass, 1 pass with a

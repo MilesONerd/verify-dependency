@@ -59,6 +59,10 @@ the agent to say so, and never to call a dependency safe, approved or certified.
 **Other agents that support the Agent Skills format:** copy `skills/verify-dependency/` into the folder your agent
 reads skills from (`.agents/skills/` is the cross-client convention described by the specification).
 
+**Agent Plugins clients:** `python3 tools/package.py` also builds `dist/verify-dependency-plugin.zip`, the same skill
+packaged as an [Agent Plugin](https://agent-plugins.org) (specification 1.0.0): a `plugin.json` manifest and the
+skill under `skills/`. Unzip it wherever your client loads plugins from.
+
 **Agents with a different skill format:** see [`adapters/`](adapters/README.md). [Muse](adapters/muse/README.md)
 has an experimental adapter. For any other agent, [`adapters/generic/ADAPTING.md`](adapters/generic/ADAPTING.md)
 lists what an adaptation must keep.
@@ -114,6 +118,11 @@ rate limit (60 requests per hour when anonymous).
 
 ## Limitations and design choices
 
+- **A behavior contract, not a package format.** verify-dependency defines its behavior in `CONTRACT.md` and lets
+  each agent implement it in its own skill format. Packaging standards such as [Agent Plugins](https://agent-plugins.org)
+  solve a different problem: distributing the same Agent Skills-format files to every client that accepts that format.
+  The two are complementary: a package standard moves files, the contract keeps the behavior the same when the files
+  cannot be the same. The Agent Plugins package here is the reference skill, unchanged; it is not an adapter.
 - **Approval is always required, and there is no allowlist.** Approval fatigue is real, and a compact report for well-known packages is the
   mitigation. Dependencies already in your lockfile are outside the workflow, and updates are summarized as one diff rather than asked
   about one by one. A bypass list is a prime prompt-injection target (the agent could be talked into adding to it), so none is shipped.
@@ -174,7 +183,7 @@ Poetry 2.5, and `diff_lock.py` was run on the lockfiles they produced. They are 
 ```bash
 python3 -m unittest discover -s tests -v                         # offline suite
 VERIFY_DEP_LIVE=1 python3 -m unittest discover -s tests -v       # also hits live registries
-python3 tools/package.py                                         # validate and build dist/ (skill and adapters)
+python3 tools/package.py                                         # validate and build dist/ (skill, plugin and adapters)
 ```
 
 `evals/scenarios.md` lists fifteen behavior scenarios (known library, invented package, suspicious package,

@@ -3,9 +3,11 @@
 # Copyright (c) 2026 Enzo (MilesONerd)
 """Validates skills/verify-dependency and builds dist/verify-dependency.skill (a zip with one top-level folder).
 
-Also builds dist/verify-dependency-<adapter>.zip for every adapter under adapters/ whose scripts and licenses are
-byte-identical to the skill's (contract rule AD-1)."""
+Also builds dist/verify-dependency-plugin.zip, the same skill packaged as an Agent Plugin
+(https://agent-plugins.org, specification 1.0.0), and dist/verify-dependency-<adapter>.zip for every adapter under
+adapters/ whose scripts and licenses are byte-identical to the skill's (contract rule AD-1)."""
 import hashlib
+import json
 import re
 import sys
 import zipfile
@@ -16,6 +18,7 @@ SKILL = ROOT / "skills" / "verify-dependency"
 OUT = ROOT / "dist" / "verify-dependency.skill"
 ADAPTERS = ROOT / "adapters"
 SHARED_FILES = ("scripts/check_dep.py", "scripts/diff_lock.py", "LICENSE-APACHE", "LICENSE-MIT")
+PLUGIN_SCHEMA = "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json"
 
 
 def fail(msg):
@@ -50,21 +53,63 @@ def validate():
             fail(f"{py.name} is missing the SPDX header")
 
 
-def zip_folder(folder, out):
-    """Writes folder into out as a zip with one top-level folder, and out.sha256 beside it."""
+def files_in(folder):
+    return sorted(p for p in folder.rglob("*") if p.is_file() and "__pycache__" not in p.parts and p.suffix != ".pyc")
+
+
+def write_zip(out, entries):
+    """Writes [(archive path, bytes)] into out, and out.sha256 beside it."""
     out.parent.mkdir(exist_ok=True)
-    files = sorted(p for p in folder.rglob("*") if p.is_file() and "__pycache__" not in p.parts and p.suffix != ".pyc")
     with zipfile.ZipFile(out, "w", zipfile.ZIP_DEFLATED) as z:
-        for p in files:
+        for arcname, data in entries:
             # Fixed timestamp and permissions: the same sources must always produce the same bytes (and the same SHA-256).
-            info = zipfile.ZipInfo((Path(folder.name) / p.relative_to(folder)).as_posix(), date_time=(1980, 1, 1, 0, 0, 0))
+            info = zipfile.ZipInfo(arcname, date_time=(1980, 1, 1, 0, 0, 0))
             info.compress_type = zipfile.ZIP_DEFLATED
             info.external_attr = 0o644 << 16
-            z.writestr(info, p.read_bytes())
-    print(f"built {out.relative_to(ROOT)} ({len(files)} files)")
+            z.writestr(info, data)
+    print(f"built {out.relative_to(ROOT)} ({len(entries)} files)")
     digest = hashlib.sha256(out.read_bytes()).hexdigest()
     out.with_name(out.name + ".sha256").write_text(f"{digest}  {out.name}\n", encoding="utf-8")
     print(f"sha256 {digest}")
+
+
+def zip_folder(folder, out):
+    """Writes folder into out as a zip with one top-level folder."""
+    write_zip(out, [((Path(folder.name) / p.relative_to(folder)).as_posix(), p.read_bytes()) for p in files_in(folder)])
+
+
+def skill_metadata():
+    fm = re.match(r"---\n(.*?)\n---\n", (SKILL / "SKILL.md").read_text(encoding="utf-8"), re.S).group(1)
+    get = lambda key: re.search(rf'^\s*{key}: "?([^"\n]+)"?$', fm, re.M).group(1).strip()
+    return {"version": get("version"), "author": get("author"), "repository": get("repository"), "license": get("license")}
+
+
+def plugin_manifest():
+    """The plugin.json of the Agent Plugins package: only fields of the closed 1.0.0 manifest schema."""
+    meta = skill_metadata()
+    manifest = {
+        "$schema": PLUGIN_SCHEMA,
+        "name": SKILL.name,
+        "version": meta["version"],
+        "description": "Verifies that a new third-party dependency exists and shows no warning signs, including what it "
+                       "brings in transitively, and asks for explicit approval before it is installed or used.",
+        "author": {"name": meta["author"]},
+        "homepage": meta["repository"],
+        "repository": meta["repository"],
+        "license": meta["license"],
+        "keywords": ["dependencies", "supply-chain", "slopsquatting", "typosquatting", "security"],
+    }
+    return (json.dumps(manifest, indent=2, ensure_ascii=False) + "\n").encode("utf-8")
+
+
+def plugin_entries():
+    """The Agent Plugin as [(archive path, bytes)]: plugin.json and the licenses at the plugin root, the skill under
+    skills/, all inside one top-level folder named like the plugin."""
+    top = Path(SKILL.name)
+    entries = [((top / "plugin.json").as_posix(), plugin_manifest())]
+    entries += [((top / lf).as_posix(), (ROOT / lf).read_bytes()) for lf in ("LICENSE-APACHE", "LICENSE-MIT")]
+    entries += [((top / "skills" / SKILL.name / p.relative_to(SKILL)).as_posix(), p.read_bytes()) for p in files_in(SKILL)]
+    return entries
 
 
 def adapter_skills():
@@ -86,6 +131,7 @@ def validate_adapters():
 
 def build():
     zip_folder(SKILL, OUT)
+    write_zip(ROOT / "dist" / "verify-dependency-plugin.zip", plugin_entries())
     for name, skill in adapter_skills():
         zip_folder(skill, ROOT / "dist" / f"verify-dependency-{name}.zip")
 

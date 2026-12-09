@@ -38,8 +38,8 @@ evals/scenarios.md          behavior scenarios to run with a fresh agent
 
 - Run all tests (offline): `python3 -m unittest discover -s tests -v`
 - Run live registry tests (needs network, opt-in): `VERIFY_DEP_LIVE=1 python3 -m unittest discover -s tests -v`
-- Validate and build the packages: `python3 tools/package.py` (writes `dist/verify-dependency.skill` and
-  `dist/verify-dependency-<adapter>.zip` for every adapter)
+- Validate and build the packages: `python3 tools/package.py` (writes `dist/verify-dependency.skill`,
+  `dist/verify-dependency-plugin.zip` and `dist/verify-dependency-<adapter>.zip` for every adapter)
 - Smoke test the verifier: `python3 skills/verify-dependency/scripts/check_dep.py npm express --no-repo`
 
 Run the offline tests and `tools/package.py` before every commit.
