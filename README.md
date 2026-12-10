@@ -190,8 +190,8 @@ python3 tools/package.py                                         # validate and 
 
 `evals/scenarios.md` lists fifteen behavior scenarios (known library, invented package, suspicious package,
 explicitly requested package, standard library, dependency update, unavailable registry, no reply from the user,
-approval, refusal, Go update, GitHub API unavailable, medium flag, no URL reading or search, repository outside
-GitHub) to run with a fresh agent, each naming the `CONTRACT.md` rules it exercises. They are also the conformance
+approval, refusal, Go update, GitHub API unavailable, medium flag, no URL reading or search, repository on an
+unsupported host) to run with a fresh agent, each naming the `CONTRACT.md` rules it exercises. They are also the conformance
 suite for every adapter. The scripts are covered by tests; the agent's behavior can only be confirmed by running
 those prompts.
 
