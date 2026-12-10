@@ -63,6 +63,9 @@ class _SafeRedirect(urllib.request.HTTPRedirectHandler):
     def redirect_request(self, req, fp, code, msg, headers, newurl):
         if not _allowed(newurl):
             raise urllib.error.URLError(f"redirect to a URL that is not allowed: {newurl[:80]}")
+        # An allowed host is still another host: urllib would carry the Authorization header over to it.
+        if urllib.parse.urlparse(newurl).hostname != urllib.parse.urlparse(req.full_url).hostname:
+            raise urllib.error.URLError(f"redirect to another host refused: {newurl[:80]}")
         return super().redirect_request(req, fp, code, msg, headers, newurl)
 
 
@@ -621,7 +624,7 @@ def evaluate(eco, name, info, gh, target_version=None):
         if pa is not None and pa > 730:
             add("maintenance", "REPO_INACTIVE", f"last push to the repository {pa} days ago")
         if gh.get("stars") is not None and gh["stars"] < 10:
-            add("info", "FEW_STARS", f"{gh['stars']} estrela(s) no GitHub")
+            add("info", "FEW_STARS", f"{gh['stars']} star(s) on {gh.get('host') or 'the forge'}")
         if gh.get("manifest_name_matches") is False:
             add("medium", "REPO_MANIFEST_MISMATCH", "the manifest at the repository root declares a different name (could be a monorepo; check)")
     elif st in ("unverified_host", "error", "limited", "skipped"):

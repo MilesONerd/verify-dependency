@@ -27,6 +27,9 @@ This changelog starts at 1.4.0. For earlier versions, see the git history.
 
 ### Fixed
 
+- A redirect from one allowed host to another is now refused. Before, it was followed with the request headers,
+  including the `Authorization` header built from `GITHUB_TOKEN`.
+- The `FEW_STARS` message is in English and names the host.
 - Scenario 6 in `evals/scenarios.md` no longer gives fixed package counts as verified: they depend on the versions
   published on the day of the run.
 
