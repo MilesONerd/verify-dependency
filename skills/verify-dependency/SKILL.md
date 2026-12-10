@@ -55,7 +55,7 @@ python3 <skill-dir>/scripts/check_dep.py <ecosystem> <name>
 
 `<skill-dir>` is the directory that contains this `SKILL.md`. Every `scripts/...` path in this skill is relative to it, so resolve it first (or `cd` there). Running `python3 scripts/check_dep.py` from the project root fails because the scripts are not in the project.
 
-Ecosystems: `npm`, `pypi`, `crates`, `gem`, `nuget`, `go`, `packagist`, `aur`, `hex`, `pub`, `maven` (format `group:artifact`). Aliases such as `pip`, `cargo`, `composer`, `dotnet` work. One candidate per run. Uses only the Python standard library (tested on 3.12). `GITHUB_TOKEN` in the environment raises the GitHub API rate limit (anonymous: 60/hour, easy to exhaust). `--no-repo` skips the repository check (useful in bulk). `--version X` judges the release timing of version X instead of the latest one.
+Ecosystems: `npm`, `pypi`, `crates`, `gem`, `nuget`, `go`, `packagist`, `aur`, `hex`, `pub`, `maven` (format `group:artifact`). Aliases such as `pip`, `cargo`, `composer`, `dotnet` work. One candidate per run. Uses only the Python standard library (tested on 3.12). `GITHUB_TOKEN` in the environment raises the GitHub API rate limit (anonymous: 60/hour, easy to exhaust). `GITLAB_TOKEN` is optional and sent to `gitlab.com` only; use the narrowest read scope and an expiry date. `--no-repo` skips the repository check (useful in bulk). `--version X` judges the release timing of version X instead of the latest one.
 
 The script queries the registry, then the declared repository (existence, fork, archived, activity, and whether the repository's manifest carries the same name as the package), and returns JSON with `status`, `signals`, registry and repository data, and `flags`. Exit code: `0` found, `1` does not exist, `2` error/inconclusive.
 
@@ -66,7 +66,8 @@ The script queries the registry, then the declared repository (existence, fork, 
 - **`found`**: the registry confirms existence, which is only the beginning. Continue to step 5.
 - **`repository.manifest_check`**: `match` or `mismatch` is a real comparison; `inconclusive` (manifest unreadable, monorepo, `setup.py` project) and `not_supported` (every ecosystem except npm, crates.io and PyPI) mean the package name was **not** compared with the repository. Report that as "not checked", never as "matches".
 - **Repository `limited`**: the GitHub API was unavailable or rate-limited, so the script fell back to the repository page on `github.com`. It confirmed that the repository exists and, when possible, compared the name in its manifest; stars, activity, fork and archived status, and the repository's license and creation date were **not** verified. Open the repository to complete the check, or declare the gap in the report. If the page also fails, the repository status is `error`, which means "not checked", not "does not exist".
-- **Repository `unverified_host`**: the declared repository is not on GitHub, or its URL was not recognized. Nothing about it was checked automatically. Open it and verify it manually, or declare the gap in the report.
+- **GitLab (`gitlab.com`)**: fields listed in `not_verified` were not returned and must be reported as not checked. `last_activity_at` is project activity, not the last push. There is no page fallback: an API failure is `error`.
+- **Repository `unverified_host`**: the declared repository is not on GitHub or gitlab.com, its URL was not recognized, or a GitLab project could not be identified as public. Nothing about it was checked automatically. Open it and verify it manually, or declare the gap in the report.
 
 ### 5. Manual verification (what the script does not do)
 
@@ -181,7 +182,7 @@ This skill describes **what to do**, not which tool to use. Any agent that can p
 | Search the web | find real alternatives, security advisories | ask the user for alternatives or candidate names and verify them with the script |
 | Read and write local files | manifests, lockfiles, the temporary copy of the project | ask the user for the manifest/lockfile contents |
 
-The scripts depend only on Python 3 (standard library) and outbound network access to the public registries (and, for the repository, to `api.github.com` for its metadata, `raw.githubusercontent.com` for its manifest, and `github.com` for the fallback check of the repository page when the API is unavailable). They refuse to contact any host that is not on a fixed allowlist, require https, and refuse to follow a redirect to another host, because URLs inside package metadata are attacker-controlled. In restricted-network environments some registries may be blocked: that shows up as `error`, never as "does not exist".
+The scripts depend only on Python 3 (standard library) and outbound network access to the public registries (and, for the repository, to `api.github.com` for its metadata, `raw.githubusercontent.com` for its manifest, and `github.com` for the fallback check of the repository page when the API is unavailable, plus `gitlab.com` for GitLab projects). They refuse to contact any host that is not on a fixed allowlist, require https, and refuse to follow a redirect to another host, because URLs inside package metadata are attacker-controlled. In restricted-network environments some registries may be blocked: that shows up as `error`, never as "does not exist".
 
 ## What not to do
 

@@ -19,7 +19,7 @@ The "signals" field summarizes automatic signals (no_alerts / attention / strong
 It is NOT a security certification.
 Flag levels: high and medium (supply-chain signals, they change "signals"), maintenance (stale,
 archived, deprecated: informational, they do NOT change "signals") and info (limits of the check).
-Optional: GITHUB_TOKEN in the environment raises the GitHub API rate limit.
+Optional: GITHUB_TOKEN raises the GitHub API rate limit. GITLAB_TOKEN is sent to gitlab.com only.
 Python standard library only.
 """
 import sys, json, re, os, signal, base64
@@ -44,7 +44,7 @@ class NetErr(Exception):
 FETCH_HOSTS = frozenset({
     "registry.npmjs.org", "api.npmjs.org", "pypi.org", "pypistats.org", "crates.io", "rubygems.org",
     "azuresearch-usnc.nuget.org", "proxy.golang.org", "packagist.org", "aur.archlinux.org", "hex.pm", "pub.dev",
-    "search.maven.org", "api.github.com", "raw.githubusercontent.com", "github.com",
+    "search.maven.org", "api.github.com", "raw.githubusercontent.com", "github.com", "gitlab.com",
 })
 ALLOWED_SCHEMES = ("https",)
 ALLOWED_PORTS = (None, 443)
@@ -300,9 +300,12 @@ def r_go(name):
         return None
     s2, lst = get(f"https://proxy.golang.org/{esc}/@v/list", as_json=False)
     mm = re.match(r"(github\.com|gitlab\.com|codeberg\.org)/([^/]+)/([^/]+)", name)
+    repo_url = f"https://{mm.group(1)}/{mm.group(2)}/{mm.group(3)}" if mm else None
+    if mm and mm.group(1) == "gitlab.com":  # GitLab has subgroups: keep the whole path, minus the major version
+        repo_url = "https://" + re.sub(r"/v\d+$", "", name)
     return mk(version=d.get("Version"), modified=d.get("Time"),
               n_versions=len((lst or "").split()) if lst is not None else None,
-              repo=f"https://{mm.group(1)}/{mm.group(2)}/{mm.group(3)}" if mm else None,
+              repo=repo_url,
               url=f"https://pkg.go.dev/{name}",
               notes=["If a subpackage path comes back as not found, try the root module (the repo's go.mod)."])
 
@@ -426,19 +429,41 @@ def parse_repo(url):
     u = re.sub(r"^git@([^:]+):", r"https://\1/", u)
     if re.match(r"^[\w.-]+/[\w.-]+$", u):
         u = "https://github.com/" + u
+    gl = re.match(r"https?://(?:www\.)?gitlab\.com/([^#?]+)", u, re.I)
+    if gl:
+        parts = [x for x in gl.group(1).split("/") if x]
+        # Everything from "/-/" (or a legacy page segment) on is a page inside the project, not part of its path.
+        cut = next((i for i, x in enumerate(parts) if i >= 2 and x in ("-", "tree", "blob", "issues", "wikis")), len(parts))
+        parts = parts[:cut]
+        if len(parts) < 2:
+            return None
+        return "gitlab.com", "/".join(parts[:-1]), re.sub(r"\.git$", "", parts[-1])
     m = re.match(r"https?://(?:www\.)?([^/]+)/([^/]+)/([^/#?]+)", u)
     if not m:
         return None
     return m.group(1).lower(), m.group(2), re.sub(r"\.git$", "", m.group(3))
 
 
-def manifest_matches(eco, owner, repo, directory, pkg):
+def gitlab_api(owner, repo):
+    return "https://gitlab.com/api/v4/projects/" + urllib.parse.quote(f"{owner}/{repo}", safe="")
+
+
+def gitlab_headers():
+    token = os.environ.get("GITLAB_TOKEN")
+    return {"PRIVATE-TOKEN": token} if token else {}
+
+
+def manifest_matches(eco, owner, repo, directory, pkg, host="github.com"):
     fname = {"npm": "package.json", "crates": "Cargo.toml", "pypi": "pyproject.toml"}.get(eco)
     if not fname:
         return None
     path = f"{directory.strip('/')}/{fname}" if directory else fname
     try:
-        s, t = get(f"https://raw.githubusercontent.com/{owner}/{repo}/HEAD/{path}", as_json=False)
+        if host == "gitlab.com":
+            url = f"{gitlab_api(owner, repo)}/repository/files/{urllib.parse.quote(path, safe='')}/raw?ref=HEAD"
+            s, t = get(url, as_json=False, headers=gitlab_headers())
+        else:
+            s, t = get(f"https://raw.githubusercontent.com/{owner}/{repo}/HEAD/{path}", as_json=False)
     except NetErr:
         return None
     if s == 404:
@@ -458,13 +483,39 @@ def manifest_matches(eco, owner, repo, directory, pkg):
 MANIFEST_ECOSYSTEMS = ("npm", "crates", "pypi")
 
 
-def manifest_fields(eco, owner, repo, directory, pkg):
+def manifest_fields(eco, owner, repo, directory, pkg, host="github.com"):
     """Tri-state manifest cross-check: match / mismatch / inconclusive / not_supported (never an ambiguous None alone)."""
     if eco not in MANIFEST_ECOSYSTEMS:
         return {"manifest_name_matches": None, "manifest_check": "not_supported"}
-    m = manifest_matches(eco, owner, repo, directory, pkg)
+    m = manifest_matches(eco, owner, repo, directory, pkg, host)
     return {"manifest_name_matches": m,
             "manifest_check": "inconclusive" if m is None else ("match" if m else "mismatch")}
+
+
+def gitlab_check(info, eco, pkg, owner, repo, out):
+    # No HTML fallback here: GitLab answers a missing or private project page with a sign-in page, not a 404.
+    try:
+        s, d = get(gitlab_api(owner, repo) + "?license=true", headers=gitlab_headers())
+    except NetErr as e:
+        out.update(status="error", error=str(e))
+        return out
+    if s == 404:
+        if eco == "go" and "/" in owner:
+            out.update(status="unverified_host", note="Ambiguous GitLab module path (subgroup or subdirectory): verify it manually.")
+        else:
+            out["status"] = "not_found"
+        return out
+    if d.get("visibility") not in (None, "public"):
+        out.update(status="unverified_host", note="The GitLab project is not public: verify it manually.")
+        return out
+    fields = dict(stars=d.get("star_count"), archived=d.get("archived"),
+                  is_fork=True if d.get("forked_from_project") else None,  # absence does not prove it is not a fork
+                  last_activity_at=iso(to_dt(d.get("last_activity_at"))), repo_created=iso(to_dt(d.get("created_at"))),
+                  license=(d.get("license") or {}).get("key"))
+    out.update(status="ok", full_name=d.get("path_with_namespace"), description=d.get("description"),
+               not_verified=sorted(k for k, v in fields.items() if v is None), **fields)
+    out.update(manifest_fields(eco, owner, repo, info.get("repo_dir"), pkg, "gitlab.com"))
+    return out
 
 
 def gh_check(info, eco, pkg):
@@ -476,9 +527,11 @@ def gh_check(info, eco, pkg):
         return {"status": "unverified_host", "url": url, "note": "Unrecognized repository URL"}
     host, owner, repo = p
     out = {"url": f"https://{host}/{owner}/{repo}", "host": host}
+    if host == "gitlab.com":
+        return gitlab_check(info, eco, pkg, owner, repo, out)
     if host != "github.com":
         out["status"] = "unverified_host"
-        out["note"] = "Non-GitHub host: open the repository and verify it manually."
+        out["note"] = "Unsupported host: open the repository and verify it manually."
         return out
     hdr = {"Accept": "application/vnd.github+json"}
     if os.environ.get("GITHUB_TOKEN"):
@@ -623,6 +676,9 @@ def evaluate(eco, name, info, gh, target_version=None):
         pa = age_days(to_dt(gh.get("pushed_at")))
         if pa is not None and pa > 730:
             add("maintenance", "REPO_INACTIVE", f"last push to the repository {pa} days ago")
+        la = age_days(to_dt(gh.get("last_activity_at")))
+        if la is not None and la > 730:
+            add("maintenance", "REPO_INACTIVE", f"last activity in the project {la} days ago")
         if gh.get("stars") is not None and gh["stars"] < 10:
             add("info", "FEW_STARS", f"{gh['stars']} star(s) on {gh.get('host') or 'the forge'}")
         if gh.get("manifest_name_matches") is False:

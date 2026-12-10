@@ -13,6 +13,7 @@ This changelog starts at 1.4.0. For earlier versions, see the git history.
 
 ### Added
 
+- Repository check for public projects on `gitlab.com`, including subgroups, with an optional `GITLAB_TOKEN`.
 - `tools/package.py` also builds `dist/verify-dependency-plugin.zip`, the reference skill packaged unchanged as an
   [Agent Plugin](https://agent-plugins.org) (specification 1.0.0), with a generated `plugin.json` whose version and
   license follow `SKILL.md`. `tests/test_agent_plugin.py` checks it against the specification: closed manifest,

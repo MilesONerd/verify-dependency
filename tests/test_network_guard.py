@@ -30,7 +30,7 @@ class AllowedUrls(unittest.TestCase):
     def test_refuses_everything_else(self):
         for url in ("http://registry.npmjs.org/express", "https://evil.example.com/x", "https://registry.npmjs.org.evil.com/x",
                     "https://registry.npmjs.org@evil.com/x", "https://user:pw@registry.npmjs.org/x", "https://registry.npmjs.org:8443/x",
-                    "http://169.254.169.254/latest/meta-data", "https://localhost/x", "file:///etc/passwd", "ftp://pypi.org/x", "https://gitlab.com/a/b", ""):
+                    "http://169.254.169.254/latest/meta-data", "https://localhost/x", "file:///etc/passwd", "ftp://pypi.org/x", "https://codeberg.org/a/b", ""):
             with self.subTest(url=url):
                 self.assertFalse(c._allowed(url))
 

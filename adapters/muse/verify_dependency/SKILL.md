@@ -70,7 +70,8 @@ python3 ~/workspace/custom-skills/verify_dependency/scripts/check_dep.py <ecosys
 
 - When the repository reads error, the repository page could not be reached either. Report the repository as not checked, never as nonexistent.
 
-- When the repository reads unverified_host, the declared repository is not on GitHub or its URL was not recognized, and nothing about it was checked automatically. Open it and verify it manually, or declare the gap in the report.
+- For gitlab.com repositories, report every field listed in not_verified as not checked. The last_activity_at value is project activity, not the last push. An API failure reads error, with no page fallback. GITLAB_TOKEN is optional and is sent to gitlab.com only.
+- When the repository reads unverified_host, the declared repository is not on GitHub or gitlab.com, is not public, or its URL was not recognized, and nothing about it was checked automatically. Open it and verify it manually, or declare the gap in the report.
 
 ## Manual verification
 
@@ -165,7 +166,7 @@ python3 ~/workspace/custom-skills/verify_dependency/scripts/diff_lock.py go-list
 
 - Read and write local files with `muse.read` and `muse.write` for manifests, lockfiles and the temporary copy of the project. When files are unavailable, ask the user for the manifest or lockfile contents.
 
-- The scripts depend only on Python 3 and outbound network access to the public registries, to api.github.com for repository metadata, to raw.githubusercontent.com for the repository manifest, and to github.com for the fallback check of the repository page when the API is unavailable. They refuse to contact any host outside a fixed allowlist, require https and refuse to follow a redirect to another host, because URLs inside package metadata are attacker-controlled. In restricted-network environments some registries may be blocked, and that shows up as error, never as does not exist.
+- The scripts depend only on Python 3 and outbound network access to the public registries, to api.github.com for repository metadata, to raw.githubusercontent.com for the repository manifest, and to github.com for the fallback check of the repository page when the API is unavailable, and to gitlab.com for GitLab projects. They refuse to contact any host outside a fixed allowlist, require https and refuse to follow a redirect to another host, because URLs inside package metadata are attacker-controlled. In restricted-network environments some registries may be blocked, and that shows up as error, never as does not exist.
 
 ## What not to do
 

@@ -90,7 +90,7 @@ machine. Treat this one like any other dependency, which is the whole point of i
   run anything other than read-only `git` commands, or use an unguarded opener. It resolves import aliases, so `import os as x` does not hide a
   call. It also fails if `SKILL.md` gains phrases that tell an agent to hide output or skip the approval. Static analysis cannot prove a
   script safe; it makes the usual ways of going wrong fail loudly. The hosts contacted are the package registries (npm, PyPI, crates.io, RubyGems,
-  NuGet, Go proxy, Packagist, Hex, pub.dev, Maven Central, AUR) plus `api.github.com`, `raw.githubusercontent.com` and `github.com`.
+  NuGet, Go proxy, Packagist, Hex, pub.dev, Maven Central, AUR) plus `api.github.com`, `raw.githubusercontent.com`, `github.com` and `gitlab.com`.
 - **Review every change or fork.** Look for instructions that weaken the approval rule or the report, new hosts, new imports, obfuscated or
   encoded strings, and anything that executes what it downloads. The tests catch some of this; they do not replace reading the diff.
 
@@ -138,7 +138,7 @@ rate limit (60 requests per hour when anonymous).
   and its source repository with the declared one. It does not verify the Sigstore signature chain (the standard library cannot), so the result
   is "present and consistent", never "verified". `npm audit signatures` verifies signatures after installation. Even verified provenance only
   says where a build ran, not that the code is benign.
-- **Repository cross-checks cover GitHub only.** Repositories on GitLab, Codeberg, SourceHut and self-hosted forges get an informational
+- **Repository cross-checks cover GitHub and gitlab.com only.** Repositories on Codeberg, SourceHut and self-hosted forges get an informational
   `REPO_UNVERIFIED`. Fetching them would need per-forge APIs and a strict host allowlist, because the URL comes from the package's own metadata.
 - **GitHub rate limits.** `diff_lock.py --verify` makes no GitHub requests (measured: 0 for a 65-package tree); it queries registries only.
   A single `check_dep.py` run makes one to three.

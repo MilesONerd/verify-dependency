@@ -52,7 +52,7 @@ names, as long as they cover every rule below.
 - **VD-9** It MUST verify the install name, not the import name (for example `import bs4` installs
   `beautifulsoup4`). *Source: 2. Find the correct install name.*
 - **VD-10** It MUST run `check_dep.py` on every candidate, one candidate per run, resolving the script path from the
-  skill's own directory, never from the project. It MAY use `GITHUB_TOKEN`, `--no-repo` and `--version` as the
+  skill's own directory, never from the project. It MAY use `GITHUB_TOKEN`, `GITLAB_TOKEN`, `--no-repo` and `--version` as the
   reference implementation describes. *Source: 3. Run the verifier.*
 
 ## Interpreting the verifier
@@ -72,7 +72,8 @@ names, as long as they cover every rule below.
 - **VD-15** When the repository is `limited` (the API failed and the script fell back to the repository page on
   `github.com`), it MUST treat stars, activity, fork and archived status, and the repository's license and creation
   date as not verified: it opens the repository to complete the check or declares the gap in the report. A
-  repository status of `error` means "not checked", not "does not exist". *Source: 4. Interpret the result.*
+  repository status of `error` means "not checked", not "does not exist". Fields listed in `not_verified` MUST also be
+  treated as not verified. *Source: 4. Interpret the result.*
 - **VD-16** When the repository is `unverified_host`, it MUST verify the repository manually or declare in the report
   that it was not checked. *Source: 4. Interpret the result.*
 

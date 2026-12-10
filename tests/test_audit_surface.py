@@ -21,6 +21,7 @@ import check_dep as c  # noqa: E402
 
 # Hosts the scripts fetch from. Must equal check_dep.FETCH_HOSTS exactly.
 FETCH_HOSTS = {
+    "gitlab.com",
     "registry.npmjs.org", "api.npmjs.org", "pypi.org", "pypistats.org", "crates.io", "rubygems.org",
     "azuresearch-usnc.nuget.org", "proxy.golang.org", "packagist.org", "aur.archlinux.org", "hex.pm", "pub.dev", "search.maven.org",
     "api.github.com", "raw.githubusercontent.com", "github.com",
@@ -209,7 +210,7 @@ class AuditSurface(unittest.TestCase):
             self.assertNotIn(phrase, text, phrase)
 
     def test_repository_urls_supplied_by_a_package_are_only_fetched_from_github(self):
-        for evil in ("https://evil.example.com/a/b", "http://169.254.169.254/latest/meta-data", "https://gitlab.com/a/b"):
+        for evil in ("https://evil.example.com/a/b", "http://169.254.169.254/latest/meta-data", "https://codeberg.org/a/b"):
             with self.subTest(url=evil), mock.patch.object(c, "get", side_effect=AssertionError("must not fetch " + evil)):
                 out = c.gh_check({"repo": evil}, "npm", "pkg")
             self.assertEqual(out["status"], "unverified_host")
