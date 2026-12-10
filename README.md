@@ -1,6 +1,8 @@
 # verify-dependency
 
-Repository: <https://github.com/MilesONerd/verify-dependency>
+Repository: <https://gitlab.com/MilesONerd/verify-dependency>
+
+Development happens on GitLab. GitHub (<https://github.com/MilesONerd/verify-dependency>) is a read-only mirror that runs CI and hosts the releases.
 
 An [Agent Skill](https://agentskills.io) that stops AI agents from using **hallucinated or malicious dependencies**
 (*slopsquatting*), in any ecosystem, and makes them ask for your approval first.
@@ -70,7 +72,7 @@ lists what an adaptation must keep.
 **No agent at all:** the scripts work on their own.
 
 ```bash
-git clone https://github.com/MilesONerd/verify-dependency.git
+git clone https://gitlab.com/MilesONerd/verify-dependency.git
 ```
 
 ## Auditing this skill before you install it
@@ -193,7 +195,7 @@ GitHub) to run with a fresh agent, each naming the `CONTRACT.md` rules it exerci
 suite for every adapter. The scripts are covered by tests; the agent's behavior can only be confirmed by running
 those prompts.
 
-CI (`.github/workflows/ci.yml`) runs the offline suite and `tools/package.py` on every push and pull request, the
+CI (`.github/workflows/ci.yml`) runs the offline suite and `tools/package.py` on GitHub for pushes to `main`, `v*` tags and GitHub pull requests (GitLab merge requests get no CI), the
 live registry tests weekly, and on a `v*` tag publishes the packages with their SHA-256 and the release notes from
 `CHANGELOG.md`. Its only third-party Action, `actions/checkout`, is pinned by commit SHA.
 
@@ -214,4 +216,4 @@ as defined in the Apache-2.0 license, shall be dual licensed as above, without a
 
 ## Author
 
-Enzo ([@MilesONerd](https://github.com/MilesONerd)), project home: <https://github.com/MilesONerd/verify-dependency>
+Enzo ([@MilesONerd](https://github.com/MilesONerd)), project home: <https://gitlab.com/MilesONerd/verify-dependency>

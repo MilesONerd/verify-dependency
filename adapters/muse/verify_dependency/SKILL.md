@@ -1,6 +1,6 @@
 # Verify Dependency
 
-Muse adapter of verify-dependency at https://github.com/MilesONerd/verify-dependency, version 1.4.0+muse.1, by Enzo (MilesONerd), licensed Apache-2.0 OR MIT. It implements the behavior contract in CONTRACT.md of that repository. Changes go upstream first and reach this adapter from there.
+Muse adapter of verify-dependency at https://gitlab.com/MilesONerd/verify-dependency, version 1.4.0+muse.1, by Enzo (MilesONerd), licensed Apache-2.0 OR MIT. It implements the behavior contract in CONTRACT.md of that repository. Changes go upstream first and reach this adapter from there.
 
 Language models sometimes invent package names, and the invention repeats. Attackers register those names with malicious code and wait for someone to install them. A name from a model's memory is not trustworthy until verified, and the fact that a name exists in a registry proves nothing on its own. Every new dependency also brings transitive dependencies that nobody asked for.
 

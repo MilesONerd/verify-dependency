@@ -18,14 +18,14 @@ The required behavior is written as numbered rules in `CONTRACT.md`. `SKILL.md` 
 
 ## Repository layout
 
-Upstream: https://github.com/MilesONerd/verify-dependency
+Upstream: https://gitlab.com/MilesONerd/verify-dependency (GitHub is a mirror that runs CI and hosts releases)
 
 ```
 skills/verify-dependency/   the skill itself (this folder is what gets packaged and installed)
   SKILL.md                  instructions and frontmatter (license, author, version)
   scripts/                  check_dep.py, diff_lock.py
   LICENSE-APACHE, LICENSE-MIT   copies of the root licenses (must stay byte-identical)
-.github/workflows/ci.yml    CI: offline tests and package on every push and PR, live tests weekly, release assets on tags
+.github/workflows/ci.yml    CI: offline tests and package on pushes to main and tags, live tests weekly, release assets on tags
 CHANGELOG.md                Keep a Changelog; latest release equals metadata.version
 CONTRACT.md                 numbered behavior rules (VD-n, AD-n); version equals metadata.version
 adapters/                   the skill in other agents' formats; README.md, generic/ADAPTING.md, muse/
@@ -44,7 +44,8 @@ evals/scenarios.md          behavior scenarios to run with a fresh agent
 
 Run the offline tests and `tools/package.py` before every commit.
 
-CI runs the same two commands on every push and pull request (`.github/workflows/ci.yml`). Every Action it uses
+CI runs the same two commands on the GitHub mirror (`.github/workflows/ci.yml`) for pushes to `main`, `v*` tags and
+GitHub pull requests. GitLab merge requests get no CI, so run both commands locally after reviewing the code. Every Action it uses
 must be verified with this skill, approved, listed in `APPROVED_ACTIONS` in `tests/test_ci.py` and pinned by commit
 SHA. Keep the default `permissions: contents: read`; only the release job may write.
 

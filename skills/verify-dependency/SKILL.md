@@ -6,7 +6,7 @@ compatibility: Requires Python 3 (tested on 3.12) and outbound network access to
 metadata:
   author: Enzo (MilesONerd)
   version: "1.4.0"
-  repository: https://github.com/MilesONerd/verify-dependency
+  repository: https://gitlab.com/MilesONerd/verify-dependency
 ---
 
 # Dependency verification (anti-slopsquatting)

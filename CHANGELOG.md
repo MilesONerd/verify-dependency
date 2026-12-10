@@ -22,6 +22,7 @@ This changelog starts at 1.4.0. For earlier versions, see the git history.
 
 ### Changed
 
+- The project moved to GitLab. GitHub remains as a mirror that runs CI and hosts the releases.
 - The Muse adapter's status records its first scenario run (2026-12-08, by Muse itself): 13 pass, 1 pass with a
   caveat, 1 blocked, 0 fail, and what such a run does and does not show. It stays experimental until a fresh
   session runs the scenarios.
@@ -66,6 +67,7 @@ first adapter for an agent with a different skill format.
 
 ### Changed
 
+- The project moved to GitLab. GitHub remains as a mirror that runs CI and hosts the releases.
 - `SKILL.md` explains the `limited` repository status: the GitHub API was unavailable or rate-limited and the script
   fell back to the repository page on `github.com`. It now lists everything that fallback leaves unverified,
   including the repository's license and creation date, and states that a repository `error` means "not checked".
@@ -82,5 +84,5 @@ first adapter for an agent with a different skill format.
   `REPO_UNVERIFIED` flag.
 - `README.md` no longer gives an outdated length for `SKILL.md` or count of scenarios.
 
-[Unreleased]: https://github.com/MilesONerd/verify-dependency/compare/v1.4.0...HEAD
+[Unreleased]: https://gitlab.com/MilesONerd/verify-dependency/-/compare/v1.4.0...main
 [1.4.0]: https://github.com/MilesONerd/verify-dependency/releases/tag/v1.4.0
