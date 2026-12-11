@@ -1,6 +1,6 @@
 # verify-dependency behavior contract
 
-Contract version: 1.4.0
+Contract version: 1.5.0
 
 This file lists, as numbered rules, every behavior an implementation of the verify-dependency skill must show. The
 reference implementation is `skills/verify-dependency/SKILL.md`. Adapters for agents whose skill format differs

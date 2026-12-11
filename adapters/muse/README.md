@@ -1,8 +1,8 @@
 # verify-dependency for Muse
 
 An adapter of verify-dependency for [Muse](https://muse.ai), Meta's agent, whose custom skills use a `SKILL.md`
-without frontmatter plus a `skill.yaml` descriptor. It implements `CONTRACT.md` version 1.4.0, as revision
-`1.4.0+muse.1`.
+without frontmatter plus a `skill.yaml` descriptor. It implements `CONTRACT.md` version 1.5.0, as revision
+`1.5.0+muse.1`.
 
 **Status: experimental.** The adapter follows the skill template that ships with Muse and passes
 `tests/test_adapters.py`. Its scenarios have been run once, by a Muse that had helped write the adapter (see

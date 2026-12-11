@@ -42,6 +42,12 @@ class GitLab(unittest.TestCase):
         _, calls = check((200, PROJECT), env={"GITLAB_TOKEN": "FAKE", "GITHUB_TOKEN": "OTHER"})
         self.assertEqual(calls[0][1], {"PRIVATE-TOKEN": "FAKE"})
 
+    def test_rejected_token_is_named_and_not_retried(self):
+        out, calls = check(c.NetErr("HTTP 401 for x"), env={"GITLAB_TOKEN": "FAKE"})
+        self.assertEqual((out["status"], len(calls)), ("error", 1))
+        self.assertIn("GITLAB_TOKEN", out["note"])
+        self.assertNotIn("FAKE", out["note"])
+
     def test_not_found_error_and_private(self):
         self.assertEqual(check((404, None))[0]["status"], "not_found")
         self.assertEqual(check(c.NetErr("down"))[0]["status"], "error")

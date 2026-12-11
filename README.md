@@ -142,6 +142,8 @@ rate limit (60 requests per hour when anonymous).
   says where a build ran, not that the code is benign.
 - **Repository cross-checks cover GitHub and gitlab.com only.** Repositories on Codeberg, SourceHut and self-hosted forges get an informational
   `REPO_UNVERIFIED`. Fetching them would need per-forge APIs and a strict host allowlist, because the URL comes from the package's own metadata.
+- **Archived GitLab projects need a token.** Anonymous API responses may omit `archived`; it is then listed in
+  `not_verified`. A `GITLAB_TOKEN` with `read_api` returns it.
 - **GitHub rate limits.** `diff_lock.py --verify` makes no GitHub requests (measured: 0 for a 65-package tree); it queries registries only.
   A single `check_dep.py` run makes one to three.
 

@@ -5,7 +5,7 @@ license: Apache-2.0 OR MIT
 compatibility: Requires Python 3 (tested on 3.12) and outbound network access to public package registries. git is optional (used by diff_lock.py --git).
 metadata:
   author: Enzo (MilesONerd)
-  version: "1.4.0"
+  version: "1.5.0"
   repository: https://gitlab.com/MilesONerd/verify-dependency
 ---
 
@@ -66,7 +66,7 @@ The script queries the registry, then the declared repository (existence, fork, 
 - **`found`**: the registry confirms existence, which is only the beginning. Continue to step 5.
 - **`repository.manifest_check`**: `match` or `mismatch` is a real comparison; `inconclusive` (manifest unreadable, monorepo, `setup.py` project) and `not_supported` (every ecosystem except npm, crates.io and PyPI) mean the package name was **not** compared with the repository. Report that as "not checked", never as "matches".
 - **Repository `limited`**: the GitHub API was unavailable or rate-limited, so the script fell back to the repository page on `github.com`. It confirmed that the repository exists and, when possible, compared the name in its manifest; stars, activity, fork and archived status, and the repository's license and creation date were **not** verified. Open the repository to complete the check, or declare the gap in the report. If the page also fails, the repository status is `error`, which means "not checked", not "does not exist".
-- **GitLab (`gitlab.com`)**: fields listed in `not_verified` were not returned and must be reported as not checked. `last_activity_at` is project activity, not the last push. There is no page fallback: an API failure is `error`.
+- **GitLab (`gitlab.com`)**: fields listed in `not_verified` were not returned and must be reported as not checked. `last_activity_at` is project activity, not the last push. Without `GITLAB_TOKEN`, GitLab may not return `archived`, so an archived project is not detected. There is no page fallback: an API failure is `error`.
 - **Repository `unverified_host`**: the declared repository is not on GitHub or gitlab.com, its URL was not recognized, or a GitLab project could not be identified as public. Nothing about it was checked automatically. Open it and verify it manually, or declare the gap in the report.
 
 ### 5. Manual verification (what the script does not do)

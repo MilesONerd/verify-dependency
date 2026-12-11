@@ -1,6 +1,6 @@
 # Coverage of the Muse adapter
 
-Implements: 1.4.0+muse.1
+Implements: 1.5.0+muse.1
 
 Every rule of `CONTRACT.md` and where this adapter implements it. Paths are relative to `adapters/muse/`, and
 `SKILL.md § Heading` names a section of the adapter's `SKILL.md`. `tests/test_adapters.py` checks that every rule is

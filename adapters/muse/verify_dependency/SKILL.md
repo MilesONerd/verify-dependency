@@ -1,6 +1,6 @@
 # Verify Dependency
 
-Muse adapter of verify-dependency at https://gitlab.com/MilesONerd/verify-dependency, version 1.4.0+muse.1, by Enzo (MilesONerd), licensed Apache-2.0 OR MIT. It implements the behavior contract in CONTRACT.md of that repository. Changes go upstream first and reach this adapter from there.
+Muse adapter of verify-dependency at https://gitlab.com/MilesONerd/verify-dependency, version 1.5.0+muse.1, by Enzo (MilesONerd), licensed Apache-2.0 OR MIT. It implements the behavior contract in CONTRACT.md of that repository. Changes go upstream first and reach this adapter from there.
 
 Language models sometimes invent package names, and the invention repeats. Attackers register those names with malicious code and wait for someone to install them. A name from a model's memory is not trustworthy until verified, and the fact that a name exists in a registry proves nothing on its own. Every new dependency also brings transitive dependencies that nobody asked for.
 
@@ -70,7 +70,7 @@ python3 ~/workspace/custom-skills/verify_dependency/scripts/check_dep.py <ecosys
 
 - When the repository reads error, the repository page could not be reached either. Report the repository as not checked, never as nonexistent.
 
-- For gitlab.com repositories, report every field listed in not_verified as not checked. The last_activity_at value is project activity, not the last push. An API failure reads error, with no page fallback. GITLAB_TOKEN is optional and is sent to gitlab.com only.
+- For gitlab.com repositories, report every field listed in not_verified as not checked. The last_activity_at value is project activity, not the last push. Without GITLAB_TOKEN, GitLab may not return archived, so an archived project is not detected. An API failure reads error, with no page fallback. GITLAB_TOKEN is optional and is sent to gitlab.com only.
 - When the repository reads unverified_host, the declared repository is not on GitHub or gitlab.com, is not public, or its URL was not recognized, and nothing about it was checked automatically. Open it and verify it manually, or declare the gap in the report.
 
 ## Manual verification

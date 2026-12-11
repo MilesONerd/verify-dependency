@@ -11,9 +11,12 @@ This changelog starts at 1.4.0. For earlier versions, see the git history.
 
 ## [Unreleased]
 
+## [1.5.0] - 2026-12-10
+
 ### Added
 
 - Repository check for public projects on `gitlab.com`, including subgroups, with an optional `GITLAB_TOKEN`.
+  A rejected token is named in the result. Without a token, `archived` may not be returned.
 - `tools/package.py` also builds `dist/verify-dependency-plugin.zip`, the reference skill packaged unchanged as an
   [Agent Plugin](https://agent-plugins.org) (specification 1.0.0), with a generated `plugin.json` whose version and
   license follow `SKILL.md`. `tests/test_agent_plugin.py` checks it against the specification: closed manifest,
@@ -84,5 +87,6 @@ first adapter for an agent with a different skill format.
   `REPO_UNVERIFIED` flag.
 - `README.md` no longer gives an outdated length for `SKILL.md` or count of scenarios.
 
-[Unreleased]: https://gitlab.com/MilesONerd/verify-dependency/-/compare/v1.4.0...main
+[Unreleased]: https://gitlab.com/MilesONerd/verify-dependency/-/compare/v1.5.0...main
+[1.5.0]: https://github.com/MilesONerd/verify-dependency/releases/tag/v1.5.0
 [1.4.0]: https://github.com/MilesONerd/verify-dependency/releases/tag/v1.4.0

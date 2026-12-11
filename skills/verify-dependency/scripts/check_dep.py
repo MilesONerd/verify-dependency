@@ -498,6 +498,9 @@ def gitlab_check(info, eco, pkg, owner, repo, out):
         s, d = get(gitlab_api(owner, repo) + "?license=true", headers=gitlab_headers())
     except NetErr as e:
         out.update(status="error", error=str(e))
+        if gitlab_headers() and "HTTP 401" in str(e):  # no anonymous retry: the user asked for the token to be used
+            out["note"] = ("GitLab rejected GITLAB_TOKEN (HTTP 401): it may be mistyped, revoked or expired (expiry is "
+                           "counted in UTC). Fix or unset it and run again. The repository was NOT checked.")
         return out
     if s == 404:
         if eco == "go" and "/" in owner:
